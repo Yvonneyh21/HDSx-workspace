@@ -1,0 +1,164 @@
+---
+title: "Education Level and Waist Circumference in NHANES Adults"
+author: "Yvonne Yuan"
+format:
+  html:
+    embed-resources: true
+    code-fold: true
+    code-summary: "Show R code"
+bibliography: references.bib
+---
+
+## Purpose
+
+This report is intended for public-health students and health education professionals. It provides a reproducible summary of waist circumference patterns across education levels to support further public-health discussion and investigation. This practice report uses the classroom dataset to explore our group project question.
+
+## Question
+
+How does average waist circumference differ across education levels among adults aged 20–80 in the prepared classroom NHANES dataset?
+
+## Data Source
+
+The report uses the prepared NHANES Health Equity classroom dataset (`nhanes_equity_v6.csv`), derived from CDC/NCHS NHANES public-use data [@cdc-nhanes].
+
+```{r}
+#| message: false
+#| warning: false
+library(tidyverse)
+library(knitr)
+
+candidate_paths <- c(
+  "examples/nhanes-equity/data/nhanes_equity_v6.csv",
+  "../../examples/nhanes-equity/data/nhanes_equity_v6.csv",
+  "../../../examples/nhanes-equity/data/nhanes_equity_v6.csv"
+)
+
+data_path <- candidate_paths[file.exists(candidate_paths)][1]
+
+if (is.na(data_path)) {
+  stop("Could not find examples/nhanes-equity/data/nhanes_equity_v6.csv")
+}
+
+nhanes <- read_csv(data_path, show_col_types = FALSE)
+```
+
+
+## Methods
+
+The analysis was restricted to adults aged 20–80. Waist circumference was summarized by education level. Records with missing waist circumference or education information were excluded from the grouped analysis.
+
+The summaries are descriptive and unweighted. They should not be interpreted as causal effects or national population estimates.
+
+```{r}
+analysis_df <- nhanes |>
+  filter(Age >= 20, Age <= 80)
+
+missingness <- analysis_df |>
+  summarise(
+    rows = n(),
+    missing_waist = sum(is.na(Waist)),
+    missing_education = sum(is.na(Education))
+  )
+
+kable(missingness, caption = "Missingness check for key report variables.")
+```
+
+
+## Results
+
+```{r}
+education_summary <- analysis_df |>
+  filter(!is.na(Waist), !is.na(Education)) |>
+  group_by(Education) |>
+  summarise(
+    n = n(),
+    mean_waist = mean(Waist),
+    sd_waist = sd(Waist),
+    .groups = "drop"
+  ) |>
+  mutate(
+    `Waist circumference, mean (SD)` = sprintf("%.1f (%.1f)", mean_waist, sd_waist)
+  ) |>
+  select(Education, n, `Waist circumference, mean (SD)`)
+
+kable(education_summary, caption = "Descriptive waist circumference summary by education level (cm).")
+```
+
+```{r}
+#| fig-cap: "Average waist circumference by education level among adults aged 20–80 in the prepared NHANES Health Equity classroom dataset. Results are unweighted and descriptive."
+
+plot_df <- analysis_df |>
+  filter(!is.na(Waist), !is.na(Education)) |>
+  group_by(Education) |>
+  summarise(
+    n = n(),
+    mean_waist = mean(Waist),
+    .groups = "drop"
+  )
+
+ggplot(plot_df, aes(x = Education, y = mean_waist)) +
+  geom_col(fill = "#2C7FB8") +
+  geom_text(
+  aes(label = sprintf("%.1f", mean_waist)),
+  hjust = 1.2,
+  color = "white",
+  size = 3.5
+) +
+  labs(
+    title = "Average Waist Circumference by Education Level",
+    subtitle = "Adults aged 20–80; unweighted descriptive summary",
+    x = "Education level",
+    y = "Average waist circumference (cm)"
+  ) +
+  expand_limits(y = 0) +
+  theme_minimal(base_size = 12) +
+  coord_flip()
+```
+- Among the 57,137 records for adults aged 20–80, 53,959 had complete information on waist circumference and education level.
+- College graduates had the lowest average waist circumference (96.3 cm), followed by adults with high school education or less (99.8 cm) and those with some college education (99.9 cm).
+- The average waist circumference was approximately 3.5–3.6 cm lower among college graduates than in the other two education groups. These differences represent descriptive patterns in the classroom dataset.
+
+## Limitations
+
+- The analysis uses a prepared classroom dataset rather than raw NHANES files.
+- The results are unweighted and should not be interpreted as nationally representative.
+- The comparison is descriptive and does not establish causality.
+- Records with missing waist circumference or education information were excluded from the grouped analysis.
+- Other factors, such as age and income, were not controlled for in this analysis.
+
+## Plain-Language Summary
+
+In this classroom NHANES dataset, college graduates had a smaller average waist circumference than adults in the other two education groups. Adults with some college education and those with high school education or less had very similar averages.
+
+These findings may help public-health students and health education professionals better understand how waist circumference patterns vary across education levels. However, the results only describe the included participants and do not show that education causes differences in waist circumference.
+
+Further analysis could consider other factors, such as age and income, and use appropriate survey weights.
+
+## AI-Use and Audit Note
+
+AI assisted with modifying R code to improve the figure labels, drafting the interpretation, and adapting the report template.
+The numerical findings were checked against the R-generated tables and figure. The interpretation was reviewed to ensure that the results remained descriptive and non-causal.
+
+Further details are documented in `ai-use-note.md` and `grounding-audit.md`.
+
+## Publishing Checklist
+
+A private HTML preview is used for course review. Reproducibility, citations, relative paths, and privacy are checked in `publishing-checklist.md`.
+
+## Grounding Audit
+
+The main findings, data source, and limitations are checked against the corresponding code outputs and citation.
+
+The detailed claim-by-claim verification is documented in `grounding-audit.md`.
+
+## Technical Appendix
+
+- Dataset: `nhanes_equity_v6.csv`
+- Age restriction: 20–80 years
+- Outcome variable: `Waist` (cm)
+- Grouping variable: `Education`
+- Missing-data handling: Records with missing waist circumference or education level were excluded from the grouped analysis.
+- Statistical methods: Participant counts, means, and standard deviations.
+- R packages: `tidyverse` and `knitr`.
+- Visualization: A horizontal bar chart generated using `ggplot2`.
+- Survey weights and adjustment for other variables were not applied.
