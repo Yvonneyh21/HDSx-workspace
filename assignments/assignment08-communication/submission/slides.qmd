@@ -27,7 +27,7 @@ Source: Classroom NHANES dataset [@cdc-nhanes]. Figure from Assignment 7.
 
 ## Limitation and Next Step
 
-**Limitation:** The results are descriptive and unweighted. They are not nationally representative and cannot explain what caused the changes in average BMI.
+**Limitation:** The results describe only the participants included in the classroom dataset. Survey weights were not applied, so the findings should not be generalized to the U.S. population or used to explain why average BMI changed.
 
 **Next step:** Compare BMI patterns across other income groups and conduct a weighted analysis before drawing population-level conclusions.
 
