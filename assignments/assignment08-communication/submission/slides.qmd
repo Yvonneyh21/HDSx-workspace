@@ -1,0 +1,34 @@
+
+---
+title: "Average BMI Trends Among Middle-Income Adults"
+author: "Yvonne Yuan"
+format:
+  revealjs:
+    slide-number: true
+    embed-resources: true
+bibliography: ../../../references.bib
+---
+
+## Question and Audience
+
+**Audience:** Public-health analysts preparing a short briefing on descriptive BMI patterns.
+
+**Question:** How does average body mass index (BMI) vary across NHANES survey cycles among middle-income adults aged 20–80?
+
+**Why it matters:** Understanding BMI patterns over time can help analysts identify changes that may need further public-health investigation.
+
+## Evidence {.smaller}
+
+![](dashboard-preview.png){height="360px" fig-align="center"}
+
+**Key takeaway:** Average BMI generally increased from about 29.0 to 30.3 kg/m² between 1999–2000 and 2021–2023.
+
+Source: Classroom NHANES dataset [@cdc-nhanes]. Figure from Assignment 7.
+
+## Limitation and Next Step
+
+**Limitation:** The results are descriptive and unweighted. They are not nationally representative and cannot explain what caused the changes in average BMI.
+
+**Next step:** Compare BMI patterns across other income groups and conduct a weighted analysis before drawing population-level conclusions.
+
+**AI-use note:** AI assisted with organizing the slides and simplifying the wording.
